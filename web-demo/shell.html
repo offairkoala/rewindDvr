@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src 'none'; img-src data:; font-src data:">
+<title>Phoenix TV · Offline Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100d0b;color:#eee4db;font:14px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1440px;margin:auto;padding:20px 30px}h1{font-size:19px;font-weight:550;margin:0;letter-spacing:.5px}header p{margin:5px 0 0;color:#a99b8f;font-size:12px}.badge{color:#e8ac57;font-size:11px;letter-spacing:1.5px;white-space:nowrap}.badge:before{content:'●';color:#d28a33;margin-right:8px}main{max-width:1440px;padding:0 24px;margin:auto}#screen{position:relative;background:#000;border:1px solid #443127;border-radius:9px;box-shadow:0 25px 65px #0008;overflow:hidden;aspect-ratio:16/9}iframe{position:absolute;border:0;width:1280px;height:720px;transform-origin:top left}#screen:fullscreen{border:0;border-radius:0;display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;aspect-ratio:auto}nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:20px 0 10px}.group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}button{border:1px solid #4a382d;background:#241a15;color:#eee4db;font:inherit;border-radius:6px;min-height:36px;padding:7px 13px;cursor:pointer}button:hover{background:#49301d;border-color:#dd8e36}button:focus-visible{outline:2px solid #f5b42a;outline-offset:3px}.primary{background:#6f2c12;border-color:#b85c24}.arrow{min-width:39px;padding:7px 9px}footer{color:#a99b8f;line-height:1.8;padding:4px 0 24px;font-size:12px}kbd{font:11px system-ui;border:1px solid #594336;padding:1px 5px;border-radius:3px;color:#e6d0bd}details{margin-top:8px}summary{cursor:pointer;color:#d0b39a}.guideHelp{max-width:800px}#hint{color:#c5a98d;margin-left:5px;font-size:12px}@media(max-width:650px){header{padding:16px}main{padding:0 10px}header p{max-width:240px}.badge{font-size:9px}nav{padding-top:12px}button{padding:6px 10px}#hint{display:none}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body>
+<header><div><h1>PHOENIX <span style="color:#bd8b56;font-weight:350">/ TV interface</span></h1><p>The familiar TV experience, ready to explore anywhere.</p></div><span class="badge">OFFLINE DEMO</span></header>
+<main><div id="screen"><iframe id="tv" title="Interactive Phoenix TV interface" sandbox="allow-scripts allow-same-origin"></iframe></div>
+<nav aria-label="Demo remote">
+<div class="group"><button data-key="36" class="primary">Home</button><button data-key="458">Guide</button><button data-key="27">Back</button><button data-key="93" aria-label="Toggle standby">⏻</button></div>
+<div class="group"><button class="arrow" data-key="37" aria-label="Left">←</button><button class="arrow" data-key="38" aria-label="Up">↑</button><button data-key="13">OK</button><button class="arrow" data-key="40" aria-label="Down">↓</button><button class="arrow" data-key="39" aria-label="Right">→</button></div>
+<div class="group"><button data-key="33">CH +</button><button data-key="34">CH −</button><button data-key="19">Play / pause</button><button data-key="210" style="color:#ff8b74">● Record</button><button data-key="403">Delete</button><button data-key="413">Stop</button></div>
+<div class="group"><button id="full">Full screen</button><button id="reset">Reset demo</button></div>
+</nav>
+<footer><span id="hint">Click a menu row, use the remote above, or navigate with your keyboard.</span>
+<details><summary>Keyboard controls &amp; about this demo</summary><div class="guideHelp"><kbd>↑</kbd> <kbd>↓</kbd> Navigate · <kbd>←</kbd> <kbd>→</kbd> Page / guide time / seek · <kbd>Enter</kbd> Select or pause · <kbd>Esc</kbd> Back · <kbd>Home</kbd> Menu · <kbd>G</kbd> Guide · <kbd>R</kbd> Record · <kbd>Delete</kbd> Delete episode · <kbd>Space</kbd> Play / pause · <kbd>Page Up/Down</kbd> Channel · <kbd>0–9</kbd> Tune channel · <kbd>P</kbd> Standby.<br>Uses the current Phoenix menu and programme guide with embedded artwork and fonts. Channels, programmes, recordings, device information, updates and playback are simulated. Changes last until this file is refreshed or reset. To schedule a programme, open Guide, select a show, then choose Record. To delete an episode, open its recording folder first. Full screen retains keyboard controls; press Esc to leave full screen. No installation, server, internet connection or DVR is required.</div></details>
+</footer></main>
+<script>
+const tv = document.getElementById('tv'), screen = document.getElementById('screen');
+const tvDocument = __TV_DOCUMENT__;
+function load() { tv.srcdoc = tvDocument; }
+function fit() { const scale = Math.min(screen.clientWidth/1280, screen.clientHeight/720); tv.style.transform = 'scale(' + scale + ')'; tv.style.left = (screen.clientWidth-1280*scale)/2+'px'; tv.style.top = (screen.clientHeight-720*scale)/2+'px'; }
+function key(code) { if (tv.contentWindow.demoKey) tv.contentWindow.demoKey(code); }
+document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => key(Number(b.dataset.key))));
+const aliases = {g:458,r:210,p:93,' ':19,Delete:403};
+document.addEventListener('keydown', e => { if(e.ctrlKey||e.metaKey||e.altKey||e.key==='Tab')return; if(e.target.tagName==='BUTTON' && (e.key==='Enter'||e.key===' '))return; if(e.key==='F5'||e.key==='F11'||e.key==='F12')return; e.preventDefault(); key(aliases[e.key] || aliases[e.key.toLowerCase()] || e.keyCode); });
+tv.addEventListener('load', () => { tv.contentDocument.addEventListener('keydown', e => { const code=aliases[e.key] || aliases[e.key.toLowerCase()]; if(code){e.preventDefault();key(code);} },true); fit(); });
+document.getElementById('reset').onclick=load;
+document.getElementById('full').onclick=() => { const promise=document.fullscreenElement?document.exitFullscreen():screen.requestFullscreen(); if(promise)promise.catch(()=>{}); };
+window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);new ResizeObserver(fit).observe(screen);load();fit();
+</script></body></html>
